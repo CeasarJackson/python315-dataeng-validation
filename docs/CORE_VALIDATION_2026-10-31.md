@@ -101,3 +101,11 @@ Verification with `.venv3152` after the fix:
 - Syntax checks passed. Installed repository Black and Ruff checks passed for all four changed Python files.
 - SHA-256 verification: historical reports/releases and the separately updated `KNOWN_ISSUES.md` unchanged.
 - Backups, full test logs and command arguments: Codex outputs `sqlite-cleanup-20261031_202507`. No dependency changes, staging, commits or pushes were performed by this maintenance pass.
+
+## Permanent dtype regression coverage
+
+`duckdb_tests/test_duckdb_arrow_dtypes.py` now contains seven permanent cases: decimal, binary, nested list, struct, date, microsecond timezone-naive timestamp and ordered categorical data. Three-row examples assert explicit expected values and null placement. Type checks preserve decimal precision/scale, date/timestamp distinction and nested element types while allowing Polars large offsets for binary/list exports.
+
+The categorical case records dictionary-to-string conversion, including loss of an unused category and category ordering, then verifies explicit restoration using an externally retained pandas CategoricalDtype. This tests the documented workaround; automatic categorical metadata preservation is still unsupported in the observed path.
+
+The new seven cases passed individually under strict warning flags. The full local strict-warning selection subsequently passed: **379 passed, 1 skipped**. Docker integration remains skipped. No CI workflow or dependencies were changed; the new tests are part of the DuckDB compatibility suite, not the existing CI repository-only selection. Backups and full output: Codex outputs `dtype-regression-20261031_203049`. Historical reports/releases remained unchanged.
