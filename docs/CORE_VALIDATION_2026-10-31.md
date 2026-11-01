@@ -77,7 +77,7 @@ SHA-256 inventories before and after both runs confirmed all **133 files under r
 
 ## Pending
 
-- Diagnose and fix SQLite connection cleanup in the broader test suite, then repeat the strict warning run.
+- SQLite connection cleanup resolved in the follow-up below; retain broader dtype and extended-stack coverage as future work.
 
 - Expand dtype regression coverage beyond the small examples; include categorical metadata preservation and boundary cases. The previously listed missing dtype families now have value/null smoke coverage.
 - Broader extended-stack behavioral validation remains separate from the completed inventory reconciliation.
@@ -88,3 +88,16 @@ SHA-256 inventories before and after both runs confirmed all **133 files under r
 - Added `requirements-py315-core-tz-3.15.2.txt` as the current 31-package core specification. Historical core and extended locks, baselines and release artifacts were preserved.
 - Timestamped backups of the original report and both locks were saved outside the repository in the Codex maintenance outputs directory.
 - No dependencies installed, upgraded or removed. Nothing staged, committed or pushed.
+
+## SQLite cleanup resolution
+
+The core, ORM, reflection and transaction SQLAlchemy tests now dispose each engine in a `finally` block, after connection/session scopes finish. Returning a connection to the pool did not close the underlying SQLite database; engine disposal makes cleanup deterministic even after assertion failures. Nine test functions across four files were updated without changing their assertions or suppressing warnings.
+
+Verification with `.venv3152` after the fix:
+
+- Targeted strict SQLAlchemy suite: 11 passed.
+- Full standard suite (`tests sqlite_tests sqlalchemy_tests duckdb_tests polars_tests`): 372 passed, 1 skipped.
+- Same full selection with `-X warn_default_encoding -W error`: 372 passed, 1 skipped, exit 0, including shutdown. This supersedes the earlier strict-warning failure; its evidence remains above.
+- Syntax checks passed. Installed repository Black and Ruff checks passed for all four changed Python files.
+- SHA-256 verification: historical reports/releases and the separately updated `KNOWN_ISSUES.md` unchanged.
+- Backups, full test logs and command arguments: Codex outputs `sqlite-cleanup-20261031_202507`. No dependency changes, staging, commits or pushes were performed by this maintenance pass.

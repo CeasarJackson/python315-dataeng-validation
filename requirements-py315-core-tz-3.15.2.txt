@@ -1,0 +1,7 @@
+# Current Python 3.15.2 core specification (2026-10-31).
+# Preserve the historical 30-package checkpoint lock; add the runtime
+# dependency observed for DuckDB TIMESTAMP WITH TIME ZONE retrieval.
+# Expected resolved inventory: 31 distributions.
+# uv pip install --python .venv3152/bin/python -r requirements-py315-core-tz-3.15.2.txt
+-r requirements-py315-core-3.15.2.lock.txt
+pytz==2026.5

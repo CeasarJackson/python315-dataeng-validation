@@ -901,7 +901,7 @@ Unclosed SQLite Connections Fail the Test Suite Under Strict Warning Flags
 
 ## Status
 
-OPEN
+RESOLVED in the local working tree — engine cleanup verified; changes pending commit.
 
 ## Severity
 
@@ -952,3 +952,19 @@ Evidence: `docs/CORE_VALIDATION_2026-10-31.md`. SHA-256 inventories before and
 after both runs confirmed all 133 files under `reports/` and `releases/`
 unchanged. Full output retained in the Codex outputs directory
 `full-regression-20261031_200956`.
+
+## Verified Resolution
+
+Nine SQLAlchemy tests across the core, ORM, reflection and transaction modules
+now dispose their engines in `finally` blocks after session/connection scopes
+finish. Returning pooled connections was insufficient to close the underlying
+SQLite connections. No warning filters or assertions were weakened.
+
+The targeted strict SQLAlchemy run passed all 11 tests. Both the full standard
+and strict (`-X warn_default_encoding -W error`) selections subsequently passed
+with **372 passed, 1 skipped**, including clean interpreter shutdown. The
+original failure description above records the pre-fix state.
+
+Backups and complete passing outputs are retained in Codex outputs
+`sqlite-cleanup-20261031_202507`. Historical reports/releases were verified
+unchanged. No staging, commits or pushes were performed for this resolution.
