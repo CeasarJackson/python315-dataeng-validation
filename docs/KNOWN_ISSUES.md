@@ -1,7 +1,7 @@
 # Known Issues
 
 **Project:** Python 3.15 Compatibility Validation Lab
-**Last updated:** 2026-10-31 (3.15.2 core-environment validation; see DDB-001)
+**Last updated:** 2026-11-01 (3.15.2 core validation and regression runs; see DDB-001, DDB-002, TST-001)
 
 > **3.15.0 GA summary.** The 3.15.0 baseline (2026-10-10, manifest in
 > `reports/3.15.0/`) scores **92% readiness**: PASS=13, INCOMPAT=1, BLOCKED=1,
@@ -835,3 +835,120 @@ confirmed that once `pytz` is present the timezone instant survives the complete
 pandas → Arrow → DuckDB → Polars round trip, reading
 `2026-10-31T12:00:00-04:00` identically at every stage, with the `NaT` row
 preserved as a null.
+
+---
+
+# DDB-002
+
+## Title
+
+Arrow Categorical Dictionary Encoding Is Lost at the DuckDB Boundary
+
+## Status
+
+OPEN
+
+## Severity
+
+MEDIUM
+
+## Affected Versions
+
+- Python 3.15.2, Pandas 3.1.0, PyArrow 26.0.0, DuckDB 2.0.0
+
+## Summary
+
+In the 2026-10-31 dtype regression probes, a pandas categorical column converted
+to an Arrow dictionary-encoded array and then crossed into DuckDB as a plain
+string. Values and nulls were preserved; the categorical encoding was not.
+
+This is silent metadata loss rather than data loss. Code that round-trips a
+frame through DuckDB and expects to find a categorical dtype on the other side
+will instead find strings, with the category set and its ordering gone. Memory
+characteristics change too, since dictionary encoding is what makes a
+low-cardinality column cheap.
+
+Six other types in the same probe set survived the tested boundaries: decimal
+(precision and scale), binary, nested list, struct, date32, and microsecond
+timezone-naive timestamp.
+
+## Workaround
+
+Re-apply the categorical dtype explicitly after retrieval, from a category set
+held outside the round trip. There is no way to recover the original category
+ordering from the returned strings alone.
+
+## Resolution Criteria
+
+Either a DuckDB release preserves dictionary encoding across this boundary, or
+the project documents categorical-to-string as expected behavior and any
+pipeline depending on the encoding re-applies it after retrieval.
+
+## Notes
+
+Evidence: `docs/CORE_VALIDATION_2026-10-31.md`, follow-up regression checks.
+Values and nulls were compared against the input Arrow representation at each
+downstream boundary. The probe does not establish preservation of every pandas
+dtype or metadata property.
+
+---
+
+# TST-001
+
+## Title
+
+Unclosed SQLite Connections Fail the Test Suite Under Strict Warning Flags
+
+## Status
+
+OPEN
+
+## Severity
+
+MEDIUM
+
+## Affected Versions
+
+- Python 3.15.2 core environment (`.venv3152`)
+- Test selection: `tests sqlite_tests sqlalchemy_tests duckdb_tests polars_tests`
+
+## Summary
+
+The standard suite passes cleanly: **372 passed, 1 skipped**, in a single run
+with Docker integration and bytecode writes disabled.
+
+The same selection run with `-X warn_default_encoding -W error` fails:
+**370 passed, 2 failed, 1 skipped**, plus an unraisable-exception traceback
+during interpreter shutdown. The failures are `ResourceWarning` and
+`PytestUnraisableExceptionWarning` for unclosed SQLite connections, surfacing
+through delayed finalization during SQLAlchEmy ORM and DuckDB pandas tests.
+
+Those two locations are where the warnings surfaced, not necessarily where the
+connections were opened — delayed finalization attributes a leak to whatever
+code happens to trigger collection. Identifying the opening sites requires
+separate diagnosis.
+
+**A passing standard suite does not establish warning-clean operation.** The
+leak exists in both runs; only the strict flags make it fail.
+
+## Workaround
+
+None required for the standard suite. Avoid treating the standard pass as
+evidence of resource hygiene.
+
+## Resolution Criteria
+
+1. Identify the code paths opening SQLite connections without closing them —
+   context managers or explicit `close()` at each site.
+2. Repeat the run with `-X warn_default_encoding -W error` and obtain a clean
+   result.
+
+No test code or warning filters were changed while recording this; suppressing
+the warnings would close the symptom and keep the leak.
+
+## Notes
+
+Evidence: `docs/CORE_VALIDATION_2026-10-31.md`. SHA-256 inventories before and
+after both runs confirmed all 133 files under `reports/` and `releases/`
+unchanged. Full output retained in the Codex outputs directory
+`full-regression-20261031_200956`.
