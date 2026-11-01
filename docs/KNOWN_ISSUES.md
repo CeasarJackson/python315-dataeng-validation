@@ -1,7 +1,7 @@
 # Known Issues
 
 **Project:** Python 3.15 Compatibility Validation Lab
-**Last updated:** 2026-10-11 (Python 3.15.0 GA cycle)
+**Last updated:** 2026-10-31 (3.15.2 core-environment validation; see DDB-001)
 
 > **3.15.0 GA summary.** The 3.15.0 baseline (2026-10-10, manifest in
 > `reports/3.15.0/`) scores **92% readiness**: PASS=13, INCOMPAT=1, BLOCKED=1,
@@ -740,3 +740,98 @@ downstream symptoms of this incentive.
 | PYO3-001 | libcst / pyo3 / airflow | OPEN | CRITICAL |
 | PRE-001 | prefect | OPEN | MEDIUM |
 | RPT-001 | reporting pipeline / test suite | RESOLVED (2026-08-05) | HIGH |
+
+---
+
+# DDB-001
+
+## Title
+
+DuckDB 2.0.0 Cannot Return Timezone-Aware Timestamps Without `pytz`, Which the Core Lock Does Not Declare
+
+## Status
+
+OPEN — resolution adopted 2026-11-01 via `requirements-py315-core-tz-3.15.2.txt`;
+that file is untracked pending commit
+
+## Severity
+
+MEDIUM
+
+## Affected Versions
+
+- Python 3.15.2 core environment (`.venv3152`)
+- DuckDB 2.0.0
+- `requirements-py315-core-3.15.2.lock.txt` (30 pinned entries)
+
+## Summary
+
+Fetching a `TIMESTAMP WITH TIME ZONE` column from DuckDB into Python raises an
+import error for `pytz`. The core lock does not declare `pytz`; the extended
+lock does, at line 98, and `.venv3152-extended` carries it.
+
+**This is not lock drift.** Verified on disk: the core lock pins 30 packages and
+`.venv3152` held exactly those 30 before the probe, matching its lock
+name-by-name. The gap is that the core set includes DuckDB but not the package
+DuckDB needs to hand timezone-aware values back to Python — so the environment
+can store timezone data it cannot read back.
+
+Storage and in-database operations are unaffected; only retrieval into Python
+fails. `SUM`, `COUNT` and `ORDER BY` over the column all succeeded, and the
+column maps correctly as `timestamp[us, tz=...]` → `TIMESTAMP WITH TIME ZONE`.
+
+## Error
+
+```
+_duckdb.InvalidInputException: Invalid Input Error: Required module 'pytz'
+failed to import, due to the following Python exception:
+ModuleNotFoundError: No module named 'pytz'
+```
+
+## Workaround
+
+`pytz==2026.5` was installed into `.venv3152` on 2026-10-31 to complete the
+timezone round-trip probe. That unblocked the probe but left the environment one
+package above its lock, so the workaround is itself an open divergence rather
+than a fix.
+
+## Resolution Criteria
+
+One of:
+
+1. `pytz==2026.5` is added to `requirements-py315-core-3.15.2.lock.txt`, the lock
+   is regenerated rather than hand-edited, and `.venv3152` is rebuilt from it.
+   Appropriate if timezone-aware retrieval is a core capability — the core set
+   already contains `tzdata`, which argues that it is.
+2. `pytz` is removed from `.venv3152`, restoring the 30-package match, and all
+   timezone probes move to `.venv3152-extended`. Appropriate only if core is
+   deliberately scoped to exclude timezone retrieval.
+
+3. **Adopted 2026-11-01.** A layered specification,
+   `requirements-py315-core-tz-3.15.2.txt`, which `-r`-includes the historical
+   checkpoint lock unchanged and adds `pytz==2026.5` on top:
+
+   ```
+   -r requirements-py315-core-3.15.2.lock.txt
+   pytz==2026.5
+   ```
+
+   This is preferable to option 1. The checkpoint lock's own header defines it as
+   the "exact 30-package set that passed the Python 3.15.2 core checkpoint on
+   2026-10-27", captured with `uv pip freeze` so the environment can be rebuilt —
+   regenerating it would destroy the historical artifact it exists to preserve.
+   Layering keeps the checkpoint immutable while making the current core
+   specification reproducible at its expected 31 distributions, and it leaves the
+   reason for the extra package stated at the point of declaration.
+
+Option 3 closes the divergence without mutating a historical lock. The remaining
+step is committing the new specification file; `.venv3152` already resolves to
+the 31 distributions it describes.
+
+## Notes
+
+Full validation record: `docs/CORE_VALIDATION_2026-10-31.md`. The same session
+confirmed that once `pytz` is present the timezone instant survives the complete
+pandas → Arrow → DuckDB → Polars round trip, reading
+`2026-10-31T12:00:00-04:00` identically at every stage, with the `NaT` row
+preserved as a null.
