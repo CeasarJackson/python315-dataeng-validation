@@ -751,8 +751,12 @@ DuckDB 2.0.0 Cannot Return Timezone-Aware Timestamps Without `pytz`, Which the C
 
 ## Status
 
-OPEN — resolution adopted 2026-11-01 via `requirements-py315-core-tz-3.15.2.txt`;
-that file is untracked pending commit
+RESOLVED (2026-11-01)
+
+Closed by commit `50949a2`, which tracks `requirements-py315-core-tz-3.15.2.txt`
+as the current core specification. `.venv3152` resolves to the 31 distributions
+it declares, the historical 30-package checkpoint lock is unchanged, and CI
+passed on the pushed branch. Resolution 3 below is the path taken.
 
 ## Severity
 
@@ -893,6 +897,22 @@ dtype or metadata property.
 
 ---
 
+## Regression coverage
+
+Added 2026-11-01 in commit `6b0521b`:
+`duckdb_tests/test_duckdb_arrow_dtypes.py::test_categorical_metadata_loss_and_explicit_restoration`.
+
+The test pins current behavior rather than asserting the desired behavior. It
+confirms the Arrow side is dictionary-encoded and `ordered`, asserts the value
+arrives from DuckDB as a string, and then proves the restoration path: the
+categorical dtype is re-applied from a category set held outside the round trip,
+recovering both the full category list — including a category absent from the
+data — and the ordering flag.
+
+Because the loss is asserted rather than merely documented, a future DuckDB
+release that begins preserving dictionary encoding will fail this test. That is
+the intended signal to revisit this issue, not a regression.
+
 # TST-001
 
 ## Title
@@ -901,7 +921,16 @@ Unclosed SQLite Connections Fail the Test Suite Under Strict Warning Flags
 
 ## Status
 
-RESOLVED in the local working tree — engine cleanup verified; changes pending commit.
+RESOLVED (2026-11-01)
+
+Closed by commit `50949a2`: `engine.dispose()` in `finally` blocks across
+`test_sqlalchemy_core.py`, `test_sqlalchemy_orm.py`,
+`test_sqlalchemy_reflection.py` and `test_sqlalchemy_transactions.py`. Verified
+by both suites passing identically — standard and
+`-X warn_default_encoding -W error` each **372 passed, 1 skipped** — and by
+GitHub CI on the pushed branch (lint, repository tests, release checksums). The
+strict run passing is the operative evidence: it was the only configuration that
+previously failed, and no warning filters were changed to achieve it.
 
 ## Severity
 
