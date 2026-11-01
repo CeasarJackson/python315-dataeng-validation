@@ -74,3 +74,36 @@ jobs:
           shasum -a 256 -c python315-dataeng-validation-v1.8.1.zip.sha256
           shasum -a 256 -c python315-dataeng-validation-v1.8.2.zip.sha256
           shasum -a 256 -c python315-dataeng-validation-v1.8.3.zip.sha256
+
+  validate-core-3152:
+    name: Validate Python 3.15.2 core stack
+    runs-on: macos-latest
+    timeout-minutes: 20
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      RUN_DOCKER_INTEGRATION: "0"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install Python 3.15.2 and current core specification
+        run: |
+          uv python install 3.15.2
+          uv venv --python 3.15.2 .venv3152
+          uv pip install --python .venv3152/bin/python -r requirements-py315-core-tz-3.15.2.txt
+
+      - name: Verify runtime and required compatibility imports
+        run: |
+          .venv3152/bin/python -c "import sys; assert sys.version_info[:3] == (3, 15, 2) and sys.version_info.releaselevel == 'final', sys.version; print(sys.version)"
+          # Fail instead of skipping dtype regressions if a dependency is absent.
+          .venv3152/bin/python -c "import numpy, pandas, pyarrow, duckdb, polars, sqlalchemy, pytz"
+          uv pip check --python .venv3152/bin/python
+
+      - name: Run repository and core compatibility tests with strict warnings
+        run: |
+          .venv3152/bin/python -X warn_default_encoding -W error -m pytest -q \
+            tests sqlite_tests sqlalchemy_tests duckdb_tests polars_tests
