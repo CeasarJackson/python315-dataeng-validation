@@ -1,0 +1,14 @@
+# Airflow triggerer validation — scripts/probe_airflow_triggerer_py315.sh
+# Run: 2026-11-28 08:02:54 EST | macos_arm64 | CPython 3.15.2
+# uname: Darwin Mac 27.2.0 Darwin Kernel Version 27.2.0: Wed Oct 14 23:47:32 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T6031 arm64
+# sw_vers: ProductName:		macOS ProductVersion:		27.2.1 BuildVersion:		26B131 
+## probe
+[INFO] python: 3.15.2 airflow 3.4.0
+[INFO] health: {"metadatabase":{"status":"healthy"},"scheduler":{"status":"healthy","latest_scheduler_heartbeat":"2026-11-28T13:02:58.441983+00:00","detailed_status":"healthy","instances":[{"hostname":"mac.mynetworksettings.com","latest_scheduler_heartbeat":"2026-11-28T13:02:58.441983+00:00"}]},"triggerer":{"status":"healthy","latest_triggerer_heartbeat":"2026-11-28T13:02:58.581196+00:00","detailed_status":"healthy","instances":[{"hostname":"mac.mynetworksettings.com","latest_triggerer_heartbeat":"2026-11-28T13:02:58.581196+00:00","team_names":[]}]},"dag_processor":{"status":"healthy","latest_
+[PASS] dag-processor registered py315_triggerer_validation
+[INFO] run state: success
+[INFO] {"timestamp":"2026-11-28T13:03:17.841687Z","level":"info","event":"TASK_PYTHON 3.15.2 RESUMED_AFTER_DEFER","ti_id":"01a22240-8e00-7ee2-a939-2bf140798b8e","logger":"task.stdout"}
+[PASS] task log shows the sensor deferred to the triggerer
+[PASS] api-server reports the triggerer healthy
+[PASS] triggerer resumed py315_triggerer_validation to success; no tracebacks in service logs
+# exit: 0

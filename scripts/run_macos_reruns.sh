@@ -53,6 +53,9 @@ fi
 EXPECT_PYTHON="${EXPECT_PYTHON:-3.15.2}"
 EVIDENCE_DIR="${EVIDENCE_DIR:-${PROJECT_ROOT}/docs/evidence}"
 STAMP="$(date +%Y-%m-%d)"
+# A same-day rerun must never overwrite an earlier transcript: those files are
+# hash-pinned in docs/*.md and cited as evidence. Add a time suffix on collision.
+uniq() { local p="$1"; [[ -e "$p" ]] && p="${p%.txt}_$(date +%H%M%S).txt"; printf '%s' "$p"; }
 PLATFORM_TAG="macos_arm64"
 
 log() { printf '[%s] %s\n' "$1" "${*:2}"; }
@@ -83,10 +86,10 @@ RUNNING="$("${PYTHON_BIN}" -c 'import platform;print(platform.python_version())'
 [[ -f "${SCRIPT_DIR}/probe_mlflow_server_py315.py" && -f "${SCRIPT_DIR}/probe_airflow_triggerer_py315.sh" ]] \
     || fail "server/triggerer probe scripts missing from ${SCRIPT_DIR}"
 
-MLFLOW_OUT="${EVIDENCE_DIR}/mlflow_py${RUNNING}_${PLATFORM_TAG}_${STAMP}.txt"
-MLFLOW_SRV_OUT="${EVIDENCE_DIR}/mlflow_server_py${RUNNING}_${PLATFORM_TAG}_${STAMP}.txt"
-AIRFLOW_TRG_OUT="${EVIDENCE_DIR}/airflow_triggerer_py${RUNNING}_${PLATFORM_TAG}_${STAMP}.txt"
-AIRFLOW_OUT="${EVIDENCE_DIR}/airflow_services_py${RUNNING}_${PLATFORM_TAG}_${STAMP}.txt"
+MLFLOW_OUT="$(uniq "${EVIDENCE_DIR}/mlflow_py${RUNNING}_${PLATFORM_TAG}_${STAMP}.txt")"
+MLFLOW_SRV_OUT="$(uniq "${EVIDENCE_DIR}/mlflow_server_py${RUNNING}_${PLATFORM_TAG}_${STAMP}.txt")"
+AIRFLOW_TRG_OUT="$(uniq "${EVIDENCE_DIR}/airflow_triggerer_py${RUNNING}_${PLATFORM_TAG}_${STAMP}.txt")"
+AIRFLOW_OUT="$(uniq "${EVIDENCE_DIR}/airflow_services_py${RUNNING}_${PLATFORM_TAG}_${STAMP}.txt")"
 
 if [[ "${DRY_RUN:-0}" == "1" ]]; then
     log INFO "DRY_RUN: interpreter ${PYTHON_BIN} (${RUNNING}), platform tag ${PLATFORM_TAG}"

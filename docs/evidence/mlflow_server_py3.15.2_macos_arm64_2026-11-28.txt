@@ -1,0 +1,34 @@
+# MLflow server and registry validation — scripts/probe_mlflow_server_py315.py
+# Run: 2026-11-28 08:02:43 EST | macos_arm64 | CPython 3.15.2
+# uname: Darwin Mac 27.2.0 Darwin Kernel Version 27.2.0: Wed Oct 14 23:47:32 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T6031 arm64
+# sw_vers: ProductName:		macOS ProductVersion:		27.2.1 BuildVersion:		26B131 
+## probe
+2026-11-28 08:02:43 | WARNING  | logger:182 — colorlog not installed — terminal output will not be colored. Install with: uv pip install colorlog
+2026-11-28 08:02:43 | INFO     | logger:235 — Logging initialized — file: /Users/ceasarjackson/Projects/python315_test/logs/probe_mlflow_server_py315.log
+2026-11-28 08:02:43 | INFO     | probe_mlflow_server_py315:231 — starting server on http://127.0.0.1:56721
+2026-11-28 08:02:50 | INFO     | probe_mlflow_server_py315:113 — server_health: PASS
+🏃 View run indecisive-smelt-558 at: http://127.0.0.1:56721/#/experiments/1/runs/47aa3a4e7dfa49d7b510476aea06258a
+🧪 View experiment at: http://127.0.0.1:56721/#/experiments/1
+2026-11-28 08:02:50 | INFO     | probe_mlflow_server_py315:113 — remote_tracking: PASS
+2026/11/28 08:02:53 WARNING mlflow.utils.environment: Failed to resolve installed pip version. ``pip`` will be added to conda.yaml environment spec without a version specifier.
+Successfully registered model 'py315_server_probe_model'.
+2026/11/28 08:02:53 INFO mlflow.store.model_registry.abstract_store: Waiting up to 300 seconds for model version to finish creation. Model name: py315_server_probe_model, version 1
+Created version '1' of model 'py315_server_probe_model'.
+🏃 View run polite-snipe-36 at: http://127.0.0.1:56721/#/experiments/1/runs/8b93b0021126426eb86eedc7cd6f2119
+🧪 View experiment at: http://127.0.0.1:56721/#/experiments/1
+2026-11-28 08:02:53 | INFO     | probe_mlflow_server_py315:113 — model_registry: PASS
+2026-11-28 08:02:53 | INFO     | probe_mlflow_server_py315:113 — search_runs: PASS
+{
+  "python": "3.15.2",
+  "mlflow": "3.18.0",
+  "probes": {
+    "server_health": "PASS",
+    "remote_tracking": "PASS",
+    "model_registry": "PASS",
+    "search_runs": "PASS"
+  },
+  "server_traceback": false,
+  "all_passed": true
+}
+2026-11-28 08:02:54 | INFO     | probe_mlflow_server_py315:272 — All 4 MLflow server probes passed
+# exit: 0
