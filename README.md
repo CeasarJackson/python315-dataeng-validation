@@ -59,8 +59,8 @@ Evaluate Python 3.15 compatibility across modern Data Engineering, Analytics, AI
 |----------|----------|
 | Ray | BLOCKED (no cp315 wheel) |
 | Prefect | INCOMPAT (declares Python <3.15) |
-| MLflow | SKIP (not installed) |
-| Apache Airflow | SKIP (not installed) |
+| MLflow | PASS (3.18.0 on 3.15.2; was blocked by PyArrow pin through 3.15.1) |
+| Apache Airflow | PASS (3.4.0; scheduler, dag-processor and api-server exercised) |
 | PySpark | PASS via Docker py314 (not 3.15 evidence) |
 
 ## Automated Validation Suites
@@ -89,16 +89,16 @@ Generated artifacts include:
 
 Current Readiness Assessment:
 
-- PASS: 15
+- PASS: 16
 - FAIL: 0
 - INCOMPAT: 0
-- BLOCKED: 2 (MLflow, Ray; both upstream)
+- BLOCKED: 1 (Ray; upstream, no cp315 wheel)
 - SKIP: 0
-- (3.15.1 manifest, 17 packages tested; PROVISIONAL)
+- (3.15.2 manifest, 17 packages tested; PROVISIONAL)
 
-- Automated Tests: 299 passed, 1 skipped (opt-in Docker integration test)
-- Production Readiness: 94% (PROVISIONAL; formula and evidence in `reports/3.15.1/`)
-- Latest: Python 3.15.1 validation (unreleased, PROVISIONAL): 94% readiness, 15 PASS and 2 BLOCKED (MLflow, Ray; both upstream), 0 FAIL; evidence and reproducible ingestion in `reports/3.15.1/`.
+- Automated Tests: 428 passed, 1 skipped (opt-in Docker integration test; Linux aarch64, Python 3.15.2)
+- Production Readiness: 97% (PROVISIONAL; formula and evidence in `reports/3.15.2/`)
+- Latest: Python 3.15.2 validation (PROVISIONAL): 97% readiness, 16 PASS and 1 BLOCKED (Ray; upstream), 0 FAIL; MLflow promoted BLOCKED to PASS on 2026-11-28 from macOS evidence; evidence and reproducible ingestion in `reports/3.15.2/`.
 - Current Release: v2.1.0
 - Validation Frameworks: 9
 - Repository Status: Fully Validated
@@ -147,10 +147,10 @@ Objectives include:
 | Metric | Value |
 |----------|----------|
 | Current Release | v2.1.0 |
-| Python Version | 3.15.1 |
-| Automated Tests | 299 passed, 1 skipped |
-| Compatibility Score | 94% (PROVISIONAL) |
-| Production Readiness | 94% (PROVISIONAL) |
+| Python Version | 3.15.2 |
+| Automated Tests | 428 passed, 1 skipped |
+| Compatibility Score | 97% (PROVISIONAL) |
+| Production Readiness | 97% (PROVISIONAL) |
 | Validation Suites | 9 |
 
 ---
@@ -182,8 +182,8 @@ Objectives include:
 |----------|----------|----------|
 | Ray | BLOCKED | No cp315 wheel |
 | Prefect | INCOMPAT | Declares Python <3.15 |
-| MLflow | SKIP | Not installed |
-| Apache Airflow | SKIP | Not installed |
+| MLflow | PASS | 3.18.0 on 3.15.2 (resolved MLF-001) |
+| Apache Airflow | PASS | 3.4.0; triggerer and persistent deployment not yet tested |
 | PySpark | PASS | Docker py314 image; not 3.15 evidence |
 
 ---
@@ -331,13 +331,13 @@ logs/              Validation and benchmark logs
 
 ## Executive Assessment
 
-Current readiness stands at 94% (PROVISIONAL) on Python 3.15.1 with 299 automated tests passing and 1 opt-in Docker integration test skipped.
+Current readiness stands at 97% (PROVISIONAL) on Python 3.15.2 with 428 automated tests passing and 1 opt-in Docker integration test skipped.
 
-Python 3.15.1 validation (PROVISIONAL): 94% readiness, 15 PASS and 2 BLOCKED (MLflow, Ray; both upstream), 0 FAIL; evidence and reproducible ingestion in `reports/3.15.1/`. The earlier 92% figure was the Python 3.15.0 result shipped in v1.10.0; the 3.15.1 baseline run scored 17% before the environment was reconciled (`manifest.baseline.json`).
+Python 3.15.2 validation (PROVISIONAL): 97% readiness, 16 PASS and 1 BLOCKED (Ray; upstream), 0 FAIL; evidence and reproducible ingestion in `reports/3.15.2/`. Python 3.15.1 scored 94% (15 PASS, 2 BLOCKED) and the 3.15.0 result shipped in v1.10.0 was 92%; the 3.15.2 baseline run scored 88% before the environment was reconciled (`manifest.baseline.json`).
 
-All validation suites, report integrity checks, manifest validation checks, release history verification, repository standards validation, and readiness synchronization tests are passing successfully (299 passed, 1 skipped, on Python 3.15.1).
+All validation suites, report integrity checks, manifest validation checks, release history verification, repository standards validation, and readiness synchronization tests are passing successfully (428 passed, 1 skipped, on Python 3.15.2).
 
-Remaining compatibility concerns are isolated to external ecosystem dependencies: MLflow and Ray are BLOCKED upstream, and the Prefect declared-support issue (PRE-001) is tracked in `docs/KNOWN_ISSUES.md`.
+Remaining compatibility concerns are isolated to external ecosystem dependencies: Ray is BLOCKED upstream (no cp315 wheel), and the Prefect declared-support issue (PRE-001) is tracked in `docs/KNOWN_ISSUES.md`.
 
 The platform now includes:
 - Automated readiness synchronization
