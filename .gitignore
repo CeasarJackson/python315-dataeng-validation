@@ -81,3 +81,9 @@ sqlite_tests/*.db
 project_files.txt
 repo_inventory.txt
 repo_tree.txt
+
+# MLflow state. MLflow's default artifact root is ./mlruns relative to the
+# working directory, so a probe run from the repo root creates it here.
+mlruns/
+mlartifacts/
+mlflow.db

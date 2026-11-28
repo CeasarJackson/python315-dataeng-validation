@@ -1,0 +1,19 @@
+# Airflow persistent-service probe — scripts/probe_airflow_services_py315.sh
+# Run: 2026-11-27 (UTC 2026-11-28), CPython 3.15.2, Linux aarch64 (NOT macOS)
+# Install transcript (uv pip install apache-airflow, fresh venv):
+#    + websockets==17.4
+#    + wirerope==1.0.0
+#    + wrapt==2.5.2
+#    + zipp==4.1.2
+#   install exit 0
+#   Checked 133 packages in 1ms
+#   All installed packages are compatible
+#   airflow 3.4.0 python 3.15.2
+# Probe output:
+[INFO] python: 3.15.2 airflow 3.4.0
+[INFO] health: {"metadatabase":{"status":"healthy"},"scheduler":{"status":"healthy","latest_scheduler_heartbeat":"2026-11-28T00:19:28.731083+00:00","detailed_status":"healthy","instances":[{"hostname":"claude","latest_scheduler_heartbeat":"2026-11-28T00:19:28.731083+00:00"}]},"triggerer":{"status":"unhealthy","latest_triggerer_heartbeat":null,"detailed_status":"down","instances":null},"dag_process
+[PASS] dag-processor registered py315_service_validation
+[INFO] run state: success
+[INFO] {"timestamp":"2026-11-28T00:19:39.574292Z","level":"info","event":"TASK_PYTHON 3.15.2 SUM 60","ti_id":"01a21f85-8da2-70e1-bd8f-6a38d63a8c3e","logger":"task.stdout"}
+[PASS] scheduler ran py315_service_validation to success; no tracebacks in service logs
+# probe exit: 0

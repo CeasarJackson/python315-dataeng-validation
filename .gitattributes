@@ -1,3 +1,7 @@
 
 # Binary document artifacts
 *.pdf binary
+
+# Evidence transcripts are stored verbatim and hash-pinned, so whitespace
+# (for example the trailing space in `sw_vers` output) must not be flagged or edited.
+docs/evidence/*.txt -whitespace

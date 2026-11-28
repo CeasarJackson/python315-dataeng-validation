@@ -53,6 +53,45 @@ git push origin vX.Y.Z
 gh release create vX.Y.Z releases/python315-dataeng-validation-vX.Y.Z.zip releases/python315-dataeng-validation-vX.Y.Z.zip.sha256 --title "Python 3.15 Data Engineering Validation Lab vX.Y.Z" --notes-file RELEASE_NOTES_vX.Y.Z.md
 ```
 
+## Official Readiness Artifacts for a New Python Release
+
+`scripts/generate_report.py` and `scripts/ingest_evidence.py` do different jobs.
+Using the first where the second is needed produces a score that looks official
+but understates or misstates the evidence.
+
+| Step | Tool | Produces | Is it the official score? |
+|---|---|---|---|
+| 1. Baseline | `scripts/generate_report.py --release X` | `manifest.json`, `compatibility_report.md` | No. Probe-only. |
+| 2. Freeze | Rename the baseline to `manifest.baseline.json` | A frozen copy of the original (3.15.1 is hash-pinned by a test) | No. |
+| 3. Evidence | Write `evidence.json` by hand from executed runs | Status, version, evidence level and reason per package | Input only. |
+| 4. Reconcile | `scripts/ingest_evidence.py --release X` | `manifest.reconciled.json`, comparison | Candidate. |
+| 5. Promote and sync | Promote after review, then `tools/sync_readiness.py` | Official `manifest.json` and readiness documents | Yes, labelled PROVISIONAL until released. |
+
+Why the generator's number is a baseline and never the final score:
+
+- It probes only the interpreter that runs it, by importing packages. Packages
+  validated in separate isolated environments (Prefect, MLflow, PySpark,
+  Airflow) are invisible to it, so they show as SKIP or BLOCKED.
+- An import or DAG-construction check counts as PASS in the generator, which is
+  below the repository's Functional standard (a workload that actually ran).
+- A `uv pip check` violation is mapped to INCOMPAT. An MLflow install that needs
+  a dependency override would be misreported as incompatible instead of blocked.
+- PySpark is probed through a Docker image. `DOCKER_IMAGE_PYTHON` in the
+  generator records which Python each image really runs, so a `py314` image can
+  never be recorded as 3.15 evidence.
+
+The generator already refuses to write into any existing report directory, so it
+cannot overwrite a reconciled release. Do not work around that refusal.
+
+Evidence standard (see `docs/POST_RELEASE_EVIDENCE_2026-11-27.md` for an example):
+
+- Record the platform. Evidence from another platform is recorded at its true
+  level and does not change a status on the scored platform.
+- Store each transcript under `docs/evidence/` and record its SHA-256 in a
+  `docs/*.md` file. `tests/test_evidence_integrity.py` enforces this.
+- Run MLflow and similar tools from a temporary directory, never the repository
+  root. `scripts/probe_mlflow_py315.py` does this; `mlruns/` is also ignored.
+
 ## Final Validation
 
 ```bash

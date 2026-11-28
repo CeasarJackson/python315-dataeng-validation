@@ -1,0 +1,49 @@
+# scripts/check_cp315_wheels.py --packages ray pyyaml pyarrow mlflow apache-airflow  (default target: macOS ARM64, cp315)
+# Run: 2026-11-27 evening EST. NOTE: run under CPython 3.10's pip; the apache-airflow row (3.0.6) is a resolver artifact of that,
+# not the latest Airflow (3.4.0 was installed separately; see the Airflow transcript).
+
+2026-11-28 00:19:51 | INFO     | check_cp315_wheels:414 — Target: Python 3.15 / ABI cp315
+2026-11-28 00:19:51 | INFO     | check_cp315_wheels:415 — Platform sweep: macosx_11_0_arm64, macosx_12_0_arm64, macosx_13_0_arm64, macosx_14_0_arm64, macosx_15_0_arm64, macosx_26_0_arm64
+2026-11-28 00:19:51 | INFO     | check_cp315_wheels:416 — Probing 5 package(s)
+2026-11-28 00:19:56 | ERROR    | check_cp315_wheels:344 — [FAIL] ray              no installable wheel for the requested target — BLOCKED
+2026-11-28 00:19:57 | INFO     | check_cp315_wheels:324 — [PASS] pyyaml           native cp315 wheel — pyyaml-6.0.4-cp315-cp315-macosx_11_0_arm64.whl
+2026-11-28 00:20:00 | INFO     | check_cp315_wheels:324 — [PASS] pyarrow          native cp315 wheel — pyarrow-26.0.1-cp315-cp315-macosx_12_0_arm64.whl
+2026-11-28 00:20:01 | INFO     | check_cp315_wheels:332 — [PASS] mlflow           pure-Python wheel, no compiled extension — mlflow-3.18.0-py3-none-any.whl
+2026-11-28 00:20:02 | INFO     | check_cp315_wheels:332 — [PASS] apache-airflow   pure-Python wheel, no compiled extension — apache_airflow-3.0.6-py3-none-any.whl
+2026-11-28 00:20:02 | INFO     | check_cp315_wheels:433 — ----------------------------------------------------------------------
+2026-11-28 00:20:02 | INFO     | check_cp315_wheels:434 — Summary: 5 probed | 2 native cp315 | 0 sdist-only | 1 blocked
+2026-11-28 00:20:02 | ERROR    | check_cp315_wheels:445 — Blocked: ray
+2026-11-28 00:20:02 | INFO     | check_cp315_wheels:452 — Structured results written to ../wheels.json
+
+[
+  {
+    "package": "ray",
+    "kind": "none",
+    "wheel": null,
+    "platform": null
+  },
+  {
+    "package": "pyyaml",
+    "kind": "native",
+    "wheel": "pyyaml-6.0.4-cp315-cp315-macosx_11_0_arm64.whl",
+    "platform": "macosx_11_0_arm64"
+  },
+  {
+    "package": "pyarrow",
+    "kind": "native",
+    "wheel": "pyarrow-26.0.1-cp315-cp315-macosx_12_0_arm64.whl",
+    "platform": "macosx_12_0_arm64"
+  },
+  {
+    "package": "mlflow",
+    "kind": "pure",
+    "wheel": "mlflow-3.18.0-py3-none-any.whl",
+    "platform": "macosx_11_0_arm64"
+  },
+  {
+    "package": "apache-airflow",
+    "kind": "pure",
+    "wheel": "apache_airflow-3.0.6-py3-none-any.whl",
+    "platform": "macosx_11_0_arm64"
+  }
+]

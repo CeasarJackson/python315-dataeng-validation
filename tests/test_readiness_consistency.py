@@ -177,3 +177,20 @@ def test_release_docs_state_manifest_readiness(release: str, filename: str) -> N
     text = (PROJECT_ROOT / "reports" / release / filename).read_text(encoding="utf-8")
 
     assert expected in text, f"{release}/{filename} lacks '{expected}'"
+
+
+@pytest.mark.parametrize("release", RECONCILED_RELEASES)
+def test_release_readiness_matches_the_formula(release: str) -> None:
+    """The stored percentage must equal the formula applied to the counters.
+
+    Without this, a hand-edited readiness figure would still pass the
+    document-matches-manifest checks above, because those only compare two
+    copies of the same number.
+    """
+    from tools.sync_readiness import calculate_readiness
+
+    manifest = _load_release_manifest(release)
+
+    assert manifest["production_readiness_pct"] == calculate_readiness(
+        manifest
+    ), f"{release}: stored readiness disagrees with tools/sync_readiness.py"
