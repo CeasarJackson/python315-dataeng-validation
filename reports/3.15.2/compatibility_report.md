@@ -1,6 +1,6 @@
 # Compatibility Report — Python 3.15.2
 
-> **SUPERSEDED (2026-10-27):** This report records the original import-probe run of the core environment (88% readiness, PASS 11 / FAIL 1 / BLOCKED 1 / SKIP 4) and is kept as historical evidence. The current provisional result is 94% (PASS 15 / BLOCKED 2) in `manifest.json`; see `READINESS_RECONCILIATION_2026-10-27.md` and `COMPARISON_baseline_vs_reconciled.md`. The original manifest is preserved unchanged as `manifest.baseline.json`.
+> **SUPERSEDED (2026-10-27):** This report records the original import-probe run of the core environment (88% readiness, PASS 11 / FAIL 1 / BLOCKED 1 / SKIP 4) and is kept as historical evidence. The current provisional result is 97% (PASS 16 / BLOCKED 1) in `manifest.json` (it was 94% until 2026-11-28); see `READINESS_RECONCILIATION_2026-11-28.md`, `READINESS_RECONCILIATION_2026-10-27.md` and `COMPARISON_baseline_vs_reconciled.md`. The original manifest is preserved unchanged as `manifest.baseline.json`.
 
 **Date:** October 27, 2026
 **Platform:** macOS 27.0.1 arm64

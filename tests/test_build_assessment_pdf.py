@@ -141,9 +141,11 @@ def test_manifest_readiness_is_consistent():
 
     generator.check_consistency(manifest)
 
-    assert manifest["production_readiness_pct"] == 94
-    assert manifest["packages_pass"] == 15
-    assert manifest["packages_blocked"] == 2
+    # Pinned on purpose: the score changes only through a reviewed promotion
+    # (evidence v2, 2026-11-28: MLflow BLOCKED -> PASS; was 94 / 15 PASS / 2 BLOCKED).
+    assert manifest["production_readiness_pct"] == 97
+    assert manifest["packages_pass"] == 16
+    assert manifest["packages_blocked"] == 1
 
 
 def test_pdf_dry_run_does_not_write(tmp_path):

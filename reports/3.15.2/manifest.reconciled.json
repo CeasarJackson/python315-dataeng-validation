@@ -11,9 +11,9 @@
   "tester": "Dr. Ceasar Jackson Jr.",
   "suite_version": "1.2.0",
   "packages_tested": 17,
-  "packages_pass": 15,
+  "packages_pass": 16,
   "packages_incompat": 0,
-  "packages_blocked": 2,
+  "packages_blocked": 1,
   "packages_skip": 0,
   "packages_fail": 0,
   "environment_consistent": true,
@@ -108,11 +108,11 @@
       "evidence": "Isolated env (103 packages) and extended env (127 packages), integrity clean; flow, task, retry-recovery and aggregation checks passed in every run"
     },
     "mlflow": {
-      "status": "BLOCKED",
-      "version": "unavailable",
-      "reason": "Upstream pin pyarrow<26 (every release from 3.15.0) plus no cp315 wheel for pyarrow 25.x; pyarrow 26.0.0, which has one, is excluded by the cap. The 3.15.1 workarounds (mlflow-skinny; full mlflow with a pyarrow>=26 override, which fails uv pip check) and the pyarrow 25.x source-build failure were not re-run on 3.15.2.",
-      "evidence_level": "Resolution",
-      "evidence": "Binary-only dry-run resolve on a fresh 3.15.2 venv failed: pyarrow<=25.0.1 has no cp315 wheel and mlflow>=3.15.0 depends on pyarrow<26"
+      "status": "PASS",
+      "version": "3.18.0",
+      "note": "Upstream pin is now pyarrow<27. No tracking server, UI or model registry tested.",
+      "evidence_level": "Functional",
+      "evidence": "macOS 27.2.1 arm64, CPython 3.15.2, fresh venv, stock install with no overrides (88 packages, PyArrow 26.0.1); uv pip check clean; 4/4 probes: SQLite tracking, scikit-learn log/load with prediction parity, dataset logging, log_table (docs/evidence/mlflow_py3.15.2_macos_arm64_2026-11-28.txt)"
     },
     "ray": {
       "status": "BLOCKED",
@@ -130,21 +130,21 @@
     },
     "apache-airflow": {
       "status": "PASS",
-      "version": "3.3.2",
-      "note": "dags test runs tasks in-process; scheduler and api-server not exercised. Binary-only resolution fails only because PyYAML 6.0.3 is sdist-only; the install builds it from source (libcst 1.9.0 resolved).",
+      "version": "3.4.0",
+      "note": "Services exercised on macOS arm64: dag-processor, scheduler and api-server healthy; DAG run reached success through the scheduler. Triggerer, other executors and providers not tested. (Earlier 3.3.2 evidence: dags test in-process.)",
       "evidence_level": "Functional",
-      "evidence": "Isolated env, 129 packages, integrity clean; db migrate; two-task DAG (extract -> transform, XCom value 120) run with airflow dags test: state success, exit 0; dag-processor run registered the DAG with no import errors"
+      "evidence": "macOS 27.2.1 arm64, CPython 3.15.2, fresh venv, 133 packages, uv pip check clean; two-task DAG run to success by the scheduler, task executed on 3.15.2 (docs/evidence/airflow_services_py3.15.2_macos_arm64_2026-11-28.txt)"
     }
   },
-  "production_readiness_pct": 94,
+  "production_readiness_pct": 97,
   "reconciliation": {
     "status": "PROVISIONAL - not an official release score",
-    "evidence_date": "2026-10-27",
+    "evidence_date": "2026-11-28",
     "baseline_manifest": "manifest.baseline.json",
     "baseline_sha256": "b7e4668ed29cec839640243d69e34f88756b6e154f1f65832aa55f6feee6889a",
     "baseline_production_readiness_pct": 88,
     "evidence_file": "evidence.json",
-    "evidence_sha256": "04bae52bb4b1c411b0c1cdc5d167afb4e9c6b61f6adbfdf9367c2b3db7b25c7f",
+    "evidence_sha256": "b9dba6d0d23d00f0bcb14540d1562ab5ad5d7a727fe19d721347f680b15e684c",
     "standard": {
       "pass_requires": "A workload actually executed on Python 3.15.2 (evidence_level Functional or Integration).",
       "evidence_levels": [

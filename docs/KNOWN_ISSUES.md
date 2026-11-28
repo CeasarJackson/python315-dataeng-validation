@@ -379,7 +379,16 @@ mlflow Requires pandas<3 — Cannot Coexist With Pinned Core Stack
 
 ## Status
 
-OPEN
+RESOLVED (2026-11-28)
+
+Closed by MLflow 3.18.0, which declares `pandas<4` and `pyarrow<27` (checked on the
+PyPI release metadata, 2026-11-27). A stock install on CPython 3.15.2 resolved 88
+packages with pandas 3.1.1 and PyArrow 26.0.1 on Linux aarch64
+(`docs/evidence/mlflow_3.18.0_py3152_linux_2026-11-27.txt`), and installed cleanly on
+macOS arm64 with `uv pip check` clean and all four functional probes passing, including
+pandas dataset logging (`docs/evidence/mlflow_py3.15.2_macos_arm64_2026-11-28.txt`).
+The sections below describe the original state on Python 3.15.0b4 and are kept as
+history. This does not cover the MLflow tracking server, UI or model registry.
 
 ## Severity
 
@@ -736,7 +745,7 @@ downstream symptoms of this incentive.
 | RAY-001 | ray | BLOCKED (re-verified GA) | LOW |
 | ENV-001 | validation env | RESOLVED (pinned) | HIGH |
 | ENV-002 | validation env (b2) | OPEN | HIGH |
-| MLF-001 | mlflow | OPEN | MEDIUM |
+| MLF-001 | mlflow | RESOLVED (2026-11-28) | MEDIUM |
 | PYO3-001 | libcst / pyo3 / airflow | OPEN | CRITICAL |
 | PRE-001 | prefect | OPEN | MEDIUM |
 | RPT-001 | reporting pipeline / test suite | RESOLVED (2026-08-05) | HIGH |

@@ -140,3 +140,11 @@
       DONE 2026-10-28: suite v2.2.0 built with --python-release 3.15.2
       (331 passed, 1 skipped). Archive commit 0a55e86, tag v2.2.0, GitHub
       release published with the zip and .sha256. zip sha256 648981de7b2a4f662aba5c06daaec73113e0bd106f84ecd60bfaf2f7094a429f
+- [x] Reconciliation v2 (evidence v2) promoted
+      DONE 2026-11-28: MLflow 3.18.0 BLOCKED -> PASS and Airflow 3.4.0 services verified on
+      macOS 27.2.1 arm64 with scripts/run_macos_reruns.sh. `scripts/ingest_evidence.py
+      --release 3.15.2 --force` -> manifest.reconciled.json (97%); promoted to manifest.json
+      (previous kept as manifest.pre-promotion.<timestamp>.json); `tools/sync_readiness.py
+      --release 3.15.2` run; PDF regenerated with scripts/build_assessment_pdf.py --force.
+      Previous evidence kept as evidence.v1.json (sha256 04bae52b...5c7f). The published
+      v2.2.1 archive still contains the 94% reports and was not altered.

@@ -1,19 +1,21 @@
 # Project Status
 
 **Published suite release:** v2.2.1 (release artifacts unchanged)
-**Status:** ACTIVE — Python 3.15.2 post-release evidence checkpoint
-**Last Updated:** October 28, 2026
+**Status:** ACTIVE — Python 3.15.2 reconciliation v2 (MLflow promoted to PASS on macOS)
+**Last Updated:** November 28, 2026
 **Current Python Version:** 3.15.2
-**Production Readiness:** 94% **PROVISIONAL — not an official release score**
-**Package Results:** 15 PASS / 2 BLOCKED (MLflow, Ray) / 0 FAIL / 0 INCOMPAT / 0 SKIP
-**Overall Validation Status:** 331 passed, one skipped (Python 3.15.2 full-suite verification, October 28)
+**Production Readiness:** 97% **PROVISIONAL — not an official release score**
+**Package Results:** 16 PASS / 1 BLOCKED (Ray) / 0 FAIL / 0 INCOMPAT / 0 SKIP
+**Overall Validation Status:** 428 passed, one skipped (Python 3.15.2, Linux aarch64 verification of the 2026-11-28 promotion; the full suite has not been re-run on macOS since the 331-passed run of October 28)
 
 Current sources: [3.15.2 manifest](reports/3.15.2/manifest.json),
-[reconciliation](reports/3.15.2/READINESS_RECONCILIATION_2026-10-27.md), and
+[reconciliation v2](reports/3.15.2/READINESS_RECONCILIATION_2026-11-28.md) (supersedes the
+[October 27 reconciliation](reports/3.15.2/READINESS_RECONCILIATION_2026-10-27.md), which scored 94%),
+[follow-up evidence checkpoint](docs/POST_RELEASE_EVIDENCE_2026-11-27.md) and the earlier
 [post-release evidence checkpoint](docs/POST_RELEASE_EVIDENCE_2026-10-28.md).
-The manifest records the October 27 reconciliation; the checkpoint adds October 28
-interoperability evidence and full-suite verification. No reports or release artifacts
-were regenerated for the checkpoint.
+On 2026-11-28 the 3.15.2 manifest, readiness reports and assessment PDF were regenerated
+from evidence v2 (previous evidence kept as `evidence.v1.json`). The published v2.2.1
+release archive still contains the earlier 94% reports and is unchanged.
 
 ## Current Compatibility and Limits
 
@@ -22,9 +24,9 @@ were regenerated for the checkpoint.
 | PyArrow 26.0.0 | PASS | Executed Parquet round-trip and pandas, Polars and DuckDB interoperability workloads on Python 3.15.2 |
 | Dask DataFrame 2026.7.1 | PASS | Executed Parquet round-trip and aggregation workloads in isolated environments |
 | Prefect 3.9.0 | PASS | Flow, task, retry-recovery and aggregation checks; recorded telemetry/EventsWorker issues remain qualified in the manifest |
-| Apache Airflow 3.3.2 | PASS | Isolated-environment DAG execution and registration; scheduler and API server not exercised |
+| Apache Airflow 3.4.0 | PASS | macOS arm64: dag-processor, scheduler and API server healthy; DAG run reached success through the scheduler; triggerer, other executors and providers not tested |
 | PySpark 4.2.0 | PASS | Docker local mode, Python 3.15.2 / PyArrow 26.0.0 / pandas 3.1.0, Linux ARM64; cluster mode not tested |
-| MLflow | BLOCKED | Recorded resolve excludes PyArrow 26 via `pyarrow<26`; eligible PyArrow versions lack cp315 wheels |
+| MLflow 3.18.0 | PASS | macOS arm64: stock install (pin is now `pyarrow<27`), `uv pip check` clean, SQLite tracking, scikit-learn log/load, dataset logging and `log_table` pass; no tracking server, UI or registry tested |
 | Ray | BLOCKED | Recorded binary-only resolve found no cp315 wheels on the configured index; source builds not evaluated |
 
 The [targeted-run transcript](docs/evidence/targeted_pyspark_arrow_2026-10-28.txt)
@@ -35,17 +37,20 @@ unavailable. The combined 13/13 claim has mixed provenance and is separate from
 the pytest suite. PySpark warns that pandas >=3.0 support is incomplete; PASS
 applies to the operations exercised.
 
-The full-suite result is **331 passed, one skipped**; the skip is opt-in Docker
-integration. Docker interoperability was not rerun during the documentation
-checkpoint. MLflow/Ray availability was not rechecked against the package index.
-The 94% value is the existing weighted readiness assessment, not a package pass
+The full-suite result is **428 passed, one skipped** (Linux aarch64, after the 2026-11-28
+promotion; the count is higher than October's 331 because tests were added since, including
+the evidence-integrity and probe tests); the skip is opt-in Docker integration. Docker interoperability was not rerun during the documentation
+checkpoint. MLflow and Ray availability was rechecked against the package index on
+2026-11-27: MLflow's pin no longer excludes PyArrow 26; Ray 2.60.1 still has no cp315 wheel.
+The 97% value is the existing weighted readiness assessment, not a package pass
 percentage or production certification.
 
 ## Next Evidence Work
 
 - Recover the original advanced interoperability transcript to strengthen provenance.
 - Validate cluster operation and broader pandas 3.x behavior in a separate checkpoint.
-- Reassess MLflow and Ray when new resolution evidence is available.
+- Reassess Ray when a cp315 wheel appears (`scripts/check_cp315_wheels.py`).
+- Exercise the Airflow triggerer and a persistent deployment, and the MLflow tracking server and registry, before any production claim.
 
 ## Historical Status Archive — through Python 3.15.0
 
