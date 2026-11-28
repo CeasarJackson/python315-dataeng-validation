@@ -6,7 +6,7 @@
 **Current Python Version:** 3.15.2
 **Production Readiness:** 97% **PROVISIONAL — not an official release score**
 **Package Results:** 16 PASS / 1 BLOCKED (Ray) / 0 FAIL / 0 INCOMPAT / 0 SKIP
-**Overall Validation Status:** 428 passed, one skipped (Python 3.15.2, Linux aarch64 verification of the 2026-11-28 promotion; the full suite has not been re-run on macOS since the 331-passed run of October 28)
+**Overall Validation Status:** 444 passed, one skipped (Python 3.15.2, Linux aarch64 verification of the 2026-11-28 promotion; the full suite has not been re-run on macOS since the 331-passed run of October 28)
 
 Current sources: [3.15.2 manifest](reports/3.15.2/manifest.json),
 [reconciliation v2](reports/3.15.2/READINESS_RECONCILIATION_2026-11-28.md) (supersedes the
@@ -37,7 +37,7 @@ unavailable. The combined 13/13 claim has mixed provenance and is separate from
 the pytest suite. PySpark warns that pandas >=3.0 support is incomplete; PASS
 applies to the operations exercised.
 
-The full-suite result is **428 passed, one skipped** (Linux aarch64, after the 2026-11-28
+The full-suite result is **444 passed, one skipped** (Linux aarch64, after the 2026-11-28
 promotion; the count is higher than October's 331 because tests were added since, including
 the evidence-integrity and probe tests); the skip is opt-in Docker integration. Docker interoperability was not rerun during the documentation
 checkpoint. MLflow and Ray availability was rechecked against the package index on
@@ -50,7 +50,8 @@ percentage or production certification.
 - Recover the original advanced interoperability transcript to strengthen provenance.
 - Validate cluster operation and broader pandas 3.x behavior in a separate checkpoint.
 - Reassess Ray when a cp315 wheel appears (`scripts/check_cp315_wheels.py`).
-- Exercise the Airflow triggerer and a persistent deployment, and the MLflow tracking server and registry, before any production claim.
+- Airflow triggerer and MLflow tracking server/registry: passed on Linux aarch64 on 2026-11-28 (`docs/ADDITIONAL_EVIDENCE_2026-11-28.md`, not scored). Run `scripts/run_macos_reruns.sh` on the MacBook to produce scored-platform transcripts.
+- Still untested: a persistent Airflow deployment, non-default executors, an MLflow server on PostgreSQL/S3 or with authentication, and a Ray source build (not feasible in the sandbox; Ray 2.60.1 still has no cp315 wheel).
 
 ## Historical Status Archive — through Python 3.15.0
 

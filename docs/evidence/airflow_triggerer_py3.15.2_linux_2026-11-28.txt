@@ -1,0 +1,13 @@
+# Airflow triggerer validation — scripts/probe_airflow_triggerer_py315.sh
+# Run: 2026-11-28 11:31:09 UTC | linux_aarch64 (NOT the scored platform) | CPython 3.15.2
+# uname: Linux claude 6.8.0-149-generic #149~22.04.1-Ubuntu SMP PREEMPT_DYNAMIC Wed Oct 28 21:13:09 UTC  aarch64 aarch64 aarch64 GNU/Linux
+## probe
+[INFO] python: 3.15.2 airflow 3.4.0
+[INFO] health: {"metadatabase":{"status":"healthy"},"scheduler":{"status":"healthy","latest_scheduler_heartbeat":"2026-11-28T11:31:13.558399+00:00","detailed_status":"healthy","instances":[{"hostname":"claude","latest_scheduler_heartbeat":"2026-11-28T11:31:13.558399+00:00"}]},"triggerer":{"status":"healthy","latest_triggerer_heartbeat":"2026-11-28T11:31:14.125357+00:00","detailed_status":"healthy","instances":[{"hostname":"claude","latest_triggerer_heartbeat":"2026-11-28T11:31:14.125357+00:00","team_names":[]}]},"dag_processor":{"status":"healthy","latest_dag_processor_heartbeat":"2026-11-28T1
+[PASS] dag-processor registered py315_triggerer_validation
+[INFO] run state: success
+[INFO] {"timestamp":"2026-11-28T11:31:31.494303Z","level":"info","event":"TASK_PYTHON 3.15.2 RESUMED_AFTER_DEFER","ti_id":"01a221ec-8ec0-7b73-b26c-9824e5d9a684","logger":"task.stdout"}
+[PASS] task log shows the sensor deferred to the triggerer
+[PASS] api-server reports the triggerer healthy
+[PASS] triggerer resumed py315_triggerer_validation to success; no tracebacks in service logs
+# exit: 0

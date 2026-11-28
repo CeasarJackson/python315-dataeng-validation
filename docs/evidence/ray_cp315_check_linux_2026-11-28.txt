@@ -1,0 +1,15 @@
+# Ray cp315 availability check, 2026-11-28 (Linux aarch64 sandbox, CPython 3.15.2 via uv)
+## PyPI wheel tags for latest ray
+latest: 2.60.1
+python tags: ['cp310', 'cp311', 'cp312', 'cp313', 'cp314']
+sdist files: none
+## uv pip install ray on 3.15.2
+             ray>=1.8.0
+         we can conclude that all of:
+             ray<1.7.1
+             ray>1.7.1
+          cannot be used.
+         And because ray==1.7.1 was yanked (reason: https://github.com/ray-project/ray/issues/19813) and you require ray, we can conclude that your requirements are unsatisfiable.
+
+hint: You require CPython 3.15 (`cp315`), but we only found wheels for `ray` (v2.60.1) with the following Python ABI tags: `cp310`, `cp311`, `cp312`, `cp313`, `cp314`
+exit=0

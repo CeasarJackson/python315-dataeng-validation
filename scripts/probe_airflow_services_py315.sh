@@ -123,7 +123,12 @@ log INFO "python: $("${BIN}/python" -c 'import sys,airflow;print(sys.version.spl
 "${BIN}/airflow" db migrate >/dev/null 2>&1 || { log FAIL "airflow db migrate failed"; exit 1; }
 
 for svc in dag-processor scheduler api-server; do
-    "${BIN}/airflow" "${svc}" >"${AIRFLOW_HOME}/${svc}.log" 2>&1 &
+    # The api-server listens on 8080 unless told otherwise, so AIRFLOW_PROBE_PORT
+    # only takes effect if it is passed explicitly; otherwise the health check
+    # polls a port nothing is listening on.
+    extra=()
+    [[ "${svc}" == "api-server" ]] && extra=(--port "${PORT}")
+    "${BIN}/airflow" "${svc}" "${extra[@]}" >"${AIRFLOW_HOME}/${svc}.log" 2>&1 &
     PIDS+=("$!")
 done
 

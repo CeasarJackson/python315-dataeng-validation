@@ -80,13 +80,20 @@ RUNNING="$("${PYTHON_BIN}" -c 'import platform;print(platform.python_version())'
 [[ -f "${SCRIPT_DIR}/probe_mlflow_py315.py" && -f "${SCRIPT_DIR}/probe_airflow_services_py315.sh" ]] \
     || fail "probe scripts missing from ${SCRIPT_DIR}"
 
+[[ -f "${SCRIPT_DIR}/probe_mlflow_server_py315.py" && -f "${SCRIPT_DIR}/probe_airflow_triggerer_py315.sh" ]] \
+    || fail "server/triggerer probe scripts missing from ${SCRIPT_DIR}"
+
 MLFLOW_OUT="${EVIDENCE_DIR}/mlflow_py${RUNNING}_${PLATFORM_TAG}_${STAMP}.txt"
+MLFLOW_SRV_OUT="${EVIDENCE_DIR}/mlflow_server_py${RUNNING}_${PLATFORM_TAG}_${STAMP}.txt"
+AIRFLOW_TRG_OUT="${EVIDENCE_DIR}/airflow_triggerer_py${RUNNING}_${PLATFORM_TAG}_${STAMP}.txt"
 AIRFLOW_OUT="${EVIDENCE_DIR}/airflow_services_py${RUNNING}_${PLATFORM_TAG}_${STAMP}.txt"
 
 if [[ "${DRY_RUN:-0}" == "1" ]]; then
     log INFO "DRY_RUN: interpreter ${PYTHON_BIN} (${RUNNING}), platform tag ${PLATFORM_TAG}"
     log INFO "DRY_RUN: would write ${MLFLOW_OUT}"
     log INFO "DRY_RUN: would write ${AIRFLOW_OUT}"
+    log INFO "DRY_RUN: would write ${MLFLOW_SRV_OUT}"
+    log INFO "DRY_RUN: would write ${AIRFLOW_TRG_OUT}"
     exit 0
 fi
 
@@ -142,9 +149,34 @@ log INFO "Airflow: fresh venv, scheduler + dag-processor + api-server"
 printf '# exit: %s\n' "${airflow_rc}" >>"${AIRFLOW_OUT}"
 [[ "${airflow_rc}" == "0" ]] && log PASS "Airflow service probe passed" || { log FAIL "Airflow run failed (exit ${airflow_rc}); see ${AIRFLOW_OUT}"; rc_all=1; }
 
+# --- MLflow tracking server + model registry (reuses the MLflow venv) ---------
+log INFO "MLflow: tracking server + model registry"
+(
+    status=0
+    header "MLflow server and registry validation — scripts/probe_mlflow_server_py315.py"
+    printf '## probe\n'
+    (cd "${WORK}" && "${WORK}/mlflow/bin/python" "${SCRIPT_DIR}/probe_mlflow_server_py315.py" --expect-python "${EXPECT_PYTHON}") 2>&1 || status=1
+    exit "${status}"
+) >"${MLFLOW_SRV_OUT}" 2>&1 && mlsrv_rc=0 || mlsrv_rc=$?
+printf '# exit: %s\n' "${mlsrv_rc}" >>"${MLFLOW_SRV_OUT}"
+[[ "${mlsrv_rc}" == "0" ]] && log PASS "MLflow server probes passed" || { log FAIL "MLflow server run failed (exit ${mlsrv_rc}); see ${MLFLOW_SRV_OUT}"; rc_all=1; }
+
+# --- Airflow triggerer (reuses the Airflow venv) -------------------------------
+log INFO "Airflow: triggerer with a deferrable sensor"
+(
+    status=0
+    header "Airflow triggerer validation — scripts/probe_airflow_triggerer_py315.sh"
+    printf '## probe\n'
+    bash "${SCRIPT_DIR}/probe_airflow_triggerer_py315.sh" "${WORK}/airflow" 2>&1 | cut -c1-600
+    [[ "${PIPESTATUS[0]}" == "0" ]] || status=1
+    exit "${status}"
+) >"${AIRFLOW_TRG_OUT}" 2>&1 && airflow_trg_rc=0 || airflow_trg_rc=$?
+printf '# exit: %s\n' "${airflow_trg_rc}" >>"${AIRFLOW_TRG_OUT}"
+[[ "${airflow_trg_rc}" == "0" ]] && log PASS "Airflow triggerer probe passed" || { log FAIL "Airflow triggerer run failed (exit ${airflow_trg_rc}); see ${AIRFLOW_TRG_OUT}"; rc_all=1; }
+
 # --- Integrity: print digests to record in docs/*.md --------------------------
 log INFO "SHA-256 (record these in docs/POST_RELEASE_EVIDENCE_*.md):"
-for f in "${MLFLOW_OUT}" "${AIRFLOW_OUT}"; do
+for f in "${MLFLOW_OUT}" "${AIRFLOW_OUT}" "${MLFLOW_SRV_OUT}" "${AIRFLOW_TRG_OUT}"; do
     printf '  %s  %s\n' "$(shasum -a 256 "${f}" | cut -d' ' -f1)" "$(basename "${f}")"
 done
 exit "${rc_all}"

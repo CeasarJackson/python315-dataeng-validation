@@ -1,0 +1,11 @@
+# Airflow triggerer NEGATIVE CONTROL — same probe with the triggerer service not started
+# Run: 2026-11-28 11:31:41 UTC | linux_aarch64 (NOT the scored platform) | CPython 3.15.2
+# Expected: deferred task never resumes, run times out, probe exits 1
+## probe (loop shortened to 12 polls)
+[INFO] python: 3.15.2 airflow 3.4.0
+[PASS] dag-processor registered py315_triggerer_validation
+[INFO] run state: timeout
+[FAIL] DAG run did not reach success
+[PASS] task log shows the sensor deferred to the triggerer
+[FAIL] api-server did not report the triggerer healthy
+# exit: 1
